@@ -1,0 +1,30 @@
+# vene.win no ar: /health e a página inicial respondem, com os cabeçalhos de
+# segurança, e o certificado HTTPS vale pelo menos mais 14 dias
+# (scripts/monitorar.py). A cada 6 horas; quando falha, o GitHub manda um e-mail.
+# Fica neste repositório porque ele é público: aqui o GitHub Actions é gratuito.
+# O README do site, em outro repositório, lê o resultado daqui.
+name: "No ar: vene.win"
+
+on:
+  schedule:
+    - cron: "29 */6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  site:
+    name: vene.win no ar
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Conferir o site
+        env:
+          ORIGEM: ${{ secrets.ORIGEM_SITES }}
+        run: |
+          test -n "$ORIGEM"
+          python3 scripts/monitorar.py https://vene.win
